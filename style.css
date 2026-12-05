@@ -1349,6 +1349,254 @@ textarea {
     text-decoration: underline;
 }
 
+/* ==========================================
+   EXPENSE SEARCH AND FILTERS
+   ========================================== */
+
+.expense-filter-panel {
+    margin-bottom: 16px;
+}
+
+.expense-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.expense-filters input {
+    flex: 2;
+    min-width: 180px;
+}
+
+.expense-filters select {
+    flex: 1;
+    min-width: 130px;
+}
+
+.expense-filters button {
+    flex-shrink: 0;
+}
+
+.expense-filters input,
+.expense-filters select {
+    background: var(--white);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+.expense-filters input:focus,
+.expense-filters select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.expense-filters input::placeholder {
+    color: var(--muted);
+}
+
+
+/* ==========================================
+   CALENDAR HOLIDAYS
+   ========================================== */
+
+.calendar-holiday {
+    background: rgba(139, 92, 246, 0.15);
+    color: #7c3aed;
+    border-left: 3px solid #8b5cf6;
+    cursor: default;
+    font-weight: 600;
+}
+
+[data-theme="dark"] .calendar-holiday {
+    color: #c4b5fd;
+    background: rgba(139, 92, 246, 0.20);
+}
+
+.legend-holiday {
+    background: #8b5cf6;
+}
+
+
+/* ==========================================
+   WEEKLY CHORE COMPLETION
+   ========================================== */
+
+.weekly-chore-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0;
+}
+
+.weekly-chore-summary strong {
+    font-size: 30px;
+    font-weight: 750;
+    color: var(--ink);
+}
+
+.weekly-chore-summary small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.weekly-chore-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 18px;
+    text-align: center;
+}
+
+.weekly-chore-stats > div {
+    padding: 12px 6px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.weekly-chore-stats small {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.weekly-chore-stats strong {
+    display: block;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 5px;
+}
+
+.chore-complete {
+    color: #35a878;
+}
+
+.chore-late {
+    color: #ef6464;
+}
+
+
+/* ==========================================
+   DASHBOARD QUICK ACTIONS
+   ========================================== */
+
+.quick-actions-panel {
+    margin-bottom: 16px;
+}
+
+.quick-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.quick-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    background: var(--soft);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        transform 0.15s ease,
+        border-color 0.15s ease,
+        background 0.15s ease;
+}
+
+.quick-action:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.quick-action:active {
+    transform: translateY(0);
+}
+
+.quick-action:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.quick-action-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: var(--paper);
+    font-size: 17px;
+}
+
+
+/* ==========================================
+   RESPONSIVE DESIGN
+   ========================================== */
+
+@media (max-width: 850px) {
+
+    .quick-actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .expense-filters input,
+    .expense-filters select {
+        width: 100%;
+        min-width: 0;
+        flex: 1 1 100%;
+    }
+
+    .expense-filters button {
+        width: 100%;
+    }
+
+    .weekly-chore-stats {
+        gap: 6px;
+    }
+
+    .weekly-chore-stats small {
+        font-size: 11px;
+    }
+
+    .weekly-chore-stats strong {
+        font-size: 20px;
+    }
+
+}
+
+@media (max-width: 400px) {
+
+    .quick-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .quick-action {
+        justify-content: flex-start;
+    }
+
+    .weekly-chore-summary strong {
+        font-size: 26px;
+    }
+
+}
+
 .nav-link.hidden {
     display: none !important;
 }
