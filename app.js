@@ -499,7 +499,14 @@ async function calendarPage() {
   }
   async function expensesPage(){
     if(!requireHousehold())return;
-    const rows=await db("expenses"),sum=rows.reduce((a,x)=>a+Number(x.amount||0),0);
+    const rows = await db("expenses");
+        rows.sort((a, b) =>
+        new Date(b.expense_date) - new Date(a.expense_date)
+);
+
+const sum = rows.reduce(
+    (a, x) => a + Number(x.amount || 0), 0
+);
     $("#pageContent").innerHTML=pageHead("Household expenses","Keep a shared record of household spending.","expenses","Add expense")+`<div class="grid stats"><div class="stat"><small>Total recorded expenses</small><strong>$${sum.toFixed(2)}</strong></div><div class="stat"><small>Number of expenses</small><strong>${rows.length}</strong></div><div class="stat"><small>Household members</small><strong>${members.length}</strong></div></div>`+tableView(rows,[["description","DESCRIPTION"],["amount","AMOUNT",r=>`$${Number(r.amount).toFixed(2)}`],["paid_by","PAID BY",r=>esc(memberName(r.paid_by)||"Not assigned")],["category","CATEGORY"],["expense_date","DATE",r=>fmtDate(r.expense_date)]],"expenses");
   }
   async function householdPage(){
