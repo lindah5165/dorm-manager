@@ -982,17 +982,7 @@ function filterExpenses() {
                     : "Not set"]
         ], "expenses");
 }
-
-const sum = rows.reduce(
-    (a, x) => a + Number(x.amount || 0), 0
-);
-    $("#pageContent").innerHTML=pageHead("Household expenses","Keep a shared record of household spending.","expenses","Add expense")+`<div class="grid stats"><div class="stat"><small>Total recorded expenses</small><strong>$${sum.toFixed(2)}</strong></div><div class="stat"><small>Number of expenses</small><strong>${rows.length}</strong></div><div class="stat"><small>Household members</small><strong>${members.length}</strong></div></div>`+tableView(rows,[["description","DESCRIPTION"],["amount","AMOUNT",r=>`$${Number(r.amount).toFixed(2)}`],["paid_by","PAID BY",r=>esc(memberName(r.paid_by)||"Not assigned")],["category","CATEGORY"],["expense_date", "DATE", r =>
-    r.expense_date
-        ? new Date(r.expense_date + "T00:00:00")
-            .toLocaleDateString()
-        : "Not set"
-]],"expenses");
-  }
+   
   async function householdPage(){
     const contacts=household?await db("household_contacts"):[];
     if(!household){
