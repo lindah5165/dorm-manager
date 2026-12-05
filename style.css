@@ -1335,6 +1335,20 @@ textarea {
     color: var(--muted);
 }
 
+.weekly-expense-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.weekly-expense-link:hover {
+    text-decoration: underline;
+}
+
 .nav-link.hidden {
     display: none !important;
 }
