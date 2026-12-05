@@ -233,6 +233,150 @@
     if(currentPage==="household")return householdPage();
     if(currentPage==="settings")return settingsPage();
   }
+
+   function weeklyExpenseTracker(expenses) {
+    const today = new Date();
+
+    const start = new Date(today);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(
+        start.getDate() - ((start.getDay() + 6) % 7)
+    );
+
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+
+    const lastStart = new Date(start);
+    lastStart.setDate(lastStart.getDate() - 7);
+
+    const startKey = calendarDateKey(start);
+    const endKey = calendarDateKey(end);
+    const lastKey = calendarDateKey(lastStart);
+
+    const thisWeek = expenses.filter(x =>
+        x.expense_date >= startKey &&
+        x.expense_date < endKey
+    );
+
+    const lastWeek = expenses.filter(x =>
+        x.expense_date >= lastKey &&
+        x.expense_date < startKey
+    );
+
+    const total = thisWeek.reduce(
+        (sum, x) => sum + Number(x.amount || 0), 0
+    );
+
+    const lastTotal = lastWeek.reduce(
+        (sum, x) => sum + Number(x.amount || 0), 0
+    );
+
+    const perMember = members.length
+        ? total / members.length
+        : 0;
+
+    const change = lastTotal > 0
+        ? ((total - lastTotal) / lastTotal) * 100
+        : null;
+
+    const daily = Array(7).fill(0);
+
+    thisWeek.forEach(x => {
+        const date = new Date(
+            x.expense_date + "T00:00:00"
+        );
+
+        const day = (date.getDay() + 6) % 7;
+
+        daily[day] += Number(x.amount || 0);
+    });
+
+    const max = Math.max(...daily, 1);
+
+    const labels = [
+        "Mon", "Tue", "Wed", "Thu",
+        "Fri", "Sat", "Sun"
+    ];
+
+    const sunday = new Date(end);
+    sunday.setDate(sunday.getDate() - 1);
+
+    const dateOptions = {
+        month: "short",
+        day: "numeric"
+    };
+
+    const range =
+        start.toLocaleDateString([], dateOptions) +
+        " – " +
+        sunday.toLocaleDateString([], dateOptions);
+
+    return panel(
+        "Weekly Expenses",
+        `
+        <div class="weekly-expense-range">
+            ${range}
+        </div>
+
+        <div class="weekly-expense-summary">
+            <div>
+                <div class="weekly-expense-total">
+                    $${total.toFixed(2)}
+                </div>
+
+                <small class="${
+                    change === null || change === 0
+                        ? "muted"
+                        : change > 0
+                            ? "expense-increase"
+                            : "expense-decrease"
+                }">
+                    ${change === null
+                        ? "No previous spending to compare"
+                        : change === 0
+                            ? "Same as last week"
+                            : `${change > 0 ? "↑" : "↓"}
+                               ${Math.abs(change).toFixed(1)}%
+                               from last week`
+                    }
+                </small>
+            </div>
+
+            <div class="weekly-expense-share">
+                <small class="muted">Per roommate</small>
+                <strong>$${perMember.toFixed(2)}</strong>
+            </div>
+        </div>
+
+        <div class="weekly-expense-chart">
+            ${daily.map((amount, i) => `
+                <div class="weekly-expense-day">
+                    <div class="weekly-expense-track">
+                        <div
+                            class="weekly-expense-bar"
+                            style="height:${
+                                Math.max(amount / max * 100, 3)
+                            }%"
+                            title="${labels[i]}: $${amount.toFixed(2)}">
+                        </div>
+                    </div>
+                    <small>${labels[i]}</small>
+                </div>
+            `).join("")}
+        </div>
+
+        <div class="weekly-expense-footer">
+            ${thisWeek.length}
+            ${thisWeek.length === 1 ? "expense" : "expenses"}
+            this week
+        </div>
+        `,
+        `<button class="text-button" data-page="expenses">
+            View expenses
+        </button>`
+    );
+}
+   
    async function dashboard() {
     if (!requireHousehold()) {
         $("#pageContent").innerHTML = `
@@ -251,7 +395,14 @@
         `;
         return;
     }
-    const [chores,events,shopping,ann]=await Promise.all(["chores","events","shopping_items","announcements"].map(db));
+    const [chores, events, shopping, ann, expenses] =
+    await Promise.all([
+        "chores",
+        "events",
+        "shopping_items",
+        "announcements",
+        "expenses"
+    ].map(db));
     const myChores=chores.filter(x=>x.assigned_to===user.id&&x.status!=="Done");
     const upcoming=events.filter(x=>new Date(x.event_date)>=new Date()).sort((a,b)=>new Date(a.event_date)-new Date(b.event_date)).slice(0,4);
     const needed=shopping.filter(x=>x.status!=="Purchased").slice(0,4);
@@ -260,7 +411,9 @@
     <div class="grid two-col">${panel("My upcoming chores",listRows(myChores.slice(0,5),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>Due ${fmtDate(x.due_date)}</small></div>${choreStatus(x)}</div>`),`<button class="text-button" data-page="calendar">View all</button>`)}
     ${panel("Upcoming events",listRows(upcoming,x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${fmtDate(x.event_date)}</small></div></div>`),`<button class="text-button" data-page="calendar">Calendar</button>`)}
     ${panel("Household needs",listRows(needed,x=>`<div class="list-row"><div class="row-main"><b>${esc(x.name)}</b><small>Next buyer: ${esc(memberName(x.next_buyer)||"Not assigned")}</small></div><span class="pill warn">${esc(x.status)}</span></div>`),`<button class="text-button" data-page="shopping">Shopping list</button>`)}
-    ${panel("Latest announcements",listRows(ann.slice(0,3),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${esc(x.body)}</small></div></div>`),`<button class="text-button" data-page="communication">View all</button>`)}</div>`;
+    ${panel("Latest announcements",listRows(ann.slice(0,3),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${esc(x.body)}</small></div></div>`),`<button class="text-button" data-page="communication">View all</button>`)}
+${weeklyExpenseTracker(expenses)}
+</div>`;
   } 
 let calendarMonth = new Date();
 calendarMonth.setDate(1);
