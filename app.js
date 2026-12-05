@@ -366,10 +366,14 @@
         </div>
 
         <div class="weekly-expense-footer">
-            ${thisWeek.length}
-            ${thisWeek.length === 1 ? "expense" : "expenses"}
-            this week
-        </div>
+    <button type="button"
+        class="weekly-expense-link"
+        data-page="expenses">
+        ${thisWeek.length}
+        ${thisWeek.length === 1 ? "expense" : "expenses"}
+        this week →
+    </button>
+</div>
         `,
         `<button class="text-button" data-page="expenses">
             View expenses
