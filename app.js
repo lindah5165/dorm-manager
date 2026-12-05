@@ -233,97 +233,75 @@
     if(currentPage==="household")return householdPage();
     if(currentPage==="settings")return settingsPage();
   }
-
+   
    function weeklyExpenseTracker(expenses) {
     const today = new Date();
-
     const start = new Date(today);
     start.setHours(0, 0, 0, 0);
     start.setDate(
         start.getDate() - ((start.getDay() + 6) % 7)
     );
-
     const end = new Date(start);
     end.setDate(end.getDate() + 7);
-
     const lastStart = new Date(start);
     lastStart.setDate(lastStart.getDate() - 7);
-
     const startKey = calendarDateKey(start);
     const endKey = calendarDateKey(end);
     const lastKey = calendarDateKey(lastStart);
-
     const thisWeek = expenses.filter(x =>
         x.expense_date >= startKey &&
         x.expense_date < endKey
     );
-
     const lastWeek = expenses.filter(x =>
         x.expense_date >= lastKey &&
         x.expense_date < startKey
     );
-
     const total = thisWeek.reduce(
         (sum, x) => sum + Number(x.amount || 0), 0
     );
-
     const lastTotal = lastWeek.reduce(
         (sum, x) => sum + Number(x.amount || 0), 0
     );
-
     const perMember = members.length
         ? total / members.length
         : 0;
-
     const change = lastTotal > 0
         ? ((total - lastTotal) / lastTotal) * 100
         : null;
-
     const daily = Array(7).fill(0);
-
     thisWeek.forEach(x => {
         const date = new Date(
             x.expense_date + "T00:00:00"
         );
-
         const day = (date.getDay() + 6) % 7;
-
         daily[day] += Number(x.amount || 0);
     });
-
     const max = Math.max(...daily, 1);
-
     const labels = [
         "Mon", "Tue", "Wed", "Thu",
         "Fri", "Sat", "Sun"
     ];
-
     const sunday = new Date(end);
     sunday.setDate(sunday.getDate() - 1);
-
     const dateOptions = {
         month: "short",
         day: "numeric"
     };
-
     const range =
         start.toLocaleDateString([], dateOptions) +
         " – " +
         sunday.toLocaleDateString([], dateOptions);
-
     return panel(
         "Weekly Expenses",
         `
         <div class="weekly-expense-range">
             ${range}
         </div>
-
         <div class="weekly-expense-summary">
             <div>
                 <div class="weekly-expense-total">
                     $${total.toFixed(2)}
                 </div>
-
                 <small class="${
                     change === null || change === 0
                         ? "muted"
@@ -341,13 +319,11 @@
                     }
                 </small>
             </div>
-
             <div class="weekly-expense-share">
                 <small class="muted">Per roommate</small>
                 <strong>$${perMember.toFixed(2)}</strong>
             </div>
         </div>
-
         <div class="weekly-expense-chart">
             ${daily.map((amount, i) => `
                 <div class="weekly-expense-day">
@@ -364,7 +340,6 @@
                 </div>
             `).join("")}
         </div>
-
         <div class="weekly-expense-footer">
     <button type="button"
         class="weekly-expense-link"
@@ -379,6 +354,129 @@
             View expenses
         </button>`
     );
+}
+   function weeklyChoreTracker(chores) {
+    const today = new Date();
+    const start = new Date(today);
+    start.setHours(0, 0, 0, 0);
+    start.setDate(
+        start.getDate() -
+        ((start.getDay() + 6) % 7)
+    );
+    const end = new Date(start);
+    end.setDate(end.getDate() + 7);
+    const startKey = calendarDateKey(start);
+    const endKey = calendarDateKey(end);
+    const todayKey = calendarDateKey(today);
+    const weekly = chores.filter(x =>
+        x.due_date >= startKey &&
+        x.due_date < endKey
+    );
+    const completed = weekly.filter(
+        x => x.status === "Done"
+    ).length;
+    const remaining = weekly.length - completed;
+    const overdue = weekly.filter(x =>
+        x.status !== "Done" &&
+        x.due_date < todayKey
+    ).length;
+    const percent = weekly.length
+        ? Math.round(completed / weekly.length * 100)
+        : 0;
+    const sunday = new Date(end);
+    sunday.setDate(sunday.getDate() - 1);
+    const options = {
+        month: "short",
+        day: "numeric"
+    };
+    const range =
+        start.toLocaleDateString([], options) +
+        " – " +
+        sunday.toLocaleDateString([], options);
+    return panel(
+        "Weekly Chore Completion",
+        `
+        <div class="weekly-expense-range">
+            ${range}
+        </div>
+        <div class="weekly-chore-summary">
+            <strong>${percent}%</strong>
+            <small class="muted">
+                ${completed} of ${weekly.length} completed
+            </small>
+        </div>
+        <div class="progress"
+            role="progressbar"
+            aria-label="Weekly chore completion"
+            aria-valuenow="${percent}"
+            aria-valuemin="0"
+            aria-valuemax="100">
+
+            <span style="width:${percent}%"></span>
+        </div>
+        <div class="weekly-chore-stats">
+            <div>
+                <small>Completed</small>
+                <strong class="chore-complete">
+                    ${completed}
+                </strong>
+            </div>
+            <div>
+                <small>Remaining</small>
+                <strong>${remaining}</strong>
+            </div>
+            <div>
+                <small>Overdue</small>
+                <strong class="chore-late">
+                    ${overdue}
+                </strong>
+            </div>
+        </div>
+        `,
+        `<button class="text-button"
+            data-page="calendar"
+            data-target-tab="chores">
+            View chores
+        </button>`
+    );
+}
+   function quickActions() {
+    return `
+        <section class="panel quick-actions-panel">
+
+            <div class="panel-head">
+                <h3>Quick Actions</h3>
+            </div>
+
+            <div class="quick-actions-grid">
+
+                <button class="quick-action"
+                    data-add="expenses">
+                    <span class="quick-action-icon">$</span>
+                    Add expense
+                </button>
+
+                <button class="quick-action"
+                    data-add="chores">
+                    <span class="quick-action-icon">✓</span>
+                    Add chore
+                </button>
+
+                <button class="quick-action"
+                    data-add="events">
+                    <span class="quick-action-icon">▦</span>
+                    Add event
+                </button>
+
+                <button class="quick-action"
+                    data-add="shopping_items">
+                    <span class="quick-action-icon">🛒</span>
+                    Add shopping item
+                </button>
+
+            </div>
+        </section>
+    `;
 }
    
    async function dashboard() {
@@ -412,11 +510,13 @@
     const needed=shopping.filter(x=>x.status!=="Purchased").slice(0,4);
     $("#pageContent").innerHTML=`<section class="welcome"><span class="eyebrow">YOUR HOUSEHOLD</span><h3>Welcome back, ${esc(profile?.full_name?.split(" ")[0]||"roommate")}!</h3><p>Here's what's happening in ${esc(household.name)}.</p></section>
     <div class="grid stats"><div class="stat"><small>My open chores</small><strong>${myChores.length}</strong></div><div class="stat"><small>Items still needed</small><strong>${shopping.filter(x=>x.status!=="Purchased").length}</strong></div><div class="stat"><small>Household members</small><strong>${members.length}</strong></div></div>
-    <div class="grid two-col">${panel("My upcoming chores",listRows(myChores.slice(0,5),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>Due ${fmtDate(x.due_date)}</small></div>${choreStatus(x)}</div>`),`<button class="text-button" data-page="calendar">View all</button>`)}
+    ${quickActions()}
+<div class="grid two-col">${panel("My upcoming chores",listRows(myChores.slice(0,5),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>Due ${fmtDate(x.due_date)}</small></div>${choreStatus(x)}</div>`),`<button class="text-button" data-page="calendar">View all</button>`)}
     ${panel("Upcoming events",listRows(upcoming,x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${fmtDate(x.event_date)}</small></div></div>`),`<button class="text-button" data-page="calendar">Calendar</button>`)}
     ${panel("Household needs",listRows(needed,x=>`<div class="list-row"><div class="row-main"><b>${esc(x.name)}</b><small>Next buyer: ${esc(memberName(x.next_buyer)||"Not assigned")}</small></div><span class="pill warn">${esc(x.status)}</span></div>`),`<button class="text-button" data-page="shopping">Shopping list</button>`)}
     ${panel("Latest announcements",listRows(ann.slice(0,3),x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${esc(x.body)}</small></div></div>`),`<button class="text-button" data-page="communication">View all</button>`)}
 ${weeklyExpenseTracker(expenses)}
+${weeklyChoreTracker(chores)}
 </div>`;
   } 
 let calendarMonth = new Date();
@@ -428,9 +528,81 @@ function calendarDateKey(date) {
         String(date.getDate()).padStart(2, "0")
     ].join("-");
 }
+
+function getUSHolidays(year) {
+    const holidays = {};
+
+    function add(name, date) {
+        holidays[calendarDateKey(date)] = name;
+    }
+
+    function fixed(name, month, day) {
+        const date = new Date(year, month, day);
+
+        add(name, date);
+
+        const observed = new Date(date);
+
+        if (date.getDay() === 6) {
+            observed.setDate(observed.getDate() - 1);
+            add(name + " (Observed)", observed);
+        }
+
+        if (date.getDay() === 0) {
+            observed.setDate(observed.getDate() + 1);
+            add(name + " (Observed)", observed);
+        }
+    }
+
+    function nthWeekday(month, weekday, occurrence) {
+        const date = new Date(year, month, 1);
+
+        date.setDate(
+            1 + (weekday - date.getDay() + 7) % 7
+            + (occurrence - 1) * 7
+        );
+
+        return date;
+    }
+
+    function lastWeekday(month, weekday) {
+        const date = new Date(year, month + 1, 0);
+
+        date.setDate(
+            date.getDate() -
+            (date.getDay() - weekday + 7) % 7
+        );
+
+        return date;
+    }
+    fixed("New Year's Day", 0, 1);
+    add("Martin Luther King Jr. Day",
+        nthWeekday(0, 1, 3));
+    add("Presidents' Day",
+        nthWeekday(1, 1, 3));
+    add("Memorial Day",
+        lastWeekday(4, 1));
+    fixed("Juneteenth", 5, 19);
+    fixed("Independence Day", 6, 4);
+    add("Labor Day",
+        nthWeekday(8, 1, 1));
+    add("Columbus Day",
+        nthWeekday(9, 1, 2));
+    fixed("Veterans Day", 10, 11);
+    add("Thanksgiving",
+        nthWeekday(10, 4, 4));
+    fixed("Christmas Day", 11, 25);
+    return holidays;
+}
+   
 function renderMonthCalendar(events, chores) {
     const year = calendarMonth.getFullYear();
     const month = calendarMonth.getMonth();
+    const holidays = {
+    ...getUSHolidays(year - 1),
+    ...getUSHolidays(year),
+    ...getUSHolidays(year + 1)
+};
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(
         year, month + 1, 0
@@ -471,6 +643,12 @@ function renderMonthCalendar(events, chores) {
                         +
                     </button>
                 </div>
+                ${holidays[key] ? `
+                <div class="calendar-entry calendar-holiday"
+                       title="${esc(holidays[key])}">
+                       ${esc(holidays[key])}
+                </div>
+                ` : ""}
                 ${dayEvents.map(event => `
                     <button
                         type="button"
@@ -544,6 +722,9 @@ function renderMonthCalendar(events, chores) {
                 </div>
             </div>
             <div class="calendar-legend">
+                <span>
+                    <i class="legend-holiday"></i> Holidays
+                </span>
                 <span>
                     <i class="legend-event"></i> Events
                 </span>
@@ -654,12 +835,153 @@ async function calendarPage() {
     currentTab==="suggestions"?pageHead("Suggestions","Share ideas to make your household work better.","suggestions","Add suggestion")+listRows(sug,x=>`<div class="list-row"><div class="row-main"><b>${esc(x.title)}</b><small>${esc(x.anonymous?"Anonymous":memberName(x.created_by))} · ${esc(x.body||"")}</small></div><div class="row-actions">${x.created_by===user.id?`<button class="small-btn" data-delete="suggestions:${x.id}">Delete</button>`:""}</div></div>`):
     `<div class="page-heading"><div><h3>Household messages</h3><p>Messages are visible to household members.</p></div></div><div class="chat-box" id="chatBox">${msg.slice().reverse().map(x=>`<div class="chat-message ${x.created_by===user.id?"mine":""}">${esc(x.body)}<small>${esc(memberName(x.created_by))} · ${fmtDate(x.created_at)}</small></div>`).join("")||empty("No messages yet. Start the conversation.")}</div><form id="chatForm" class="inline-form"><input name="body" placeholder="Write a message..." required><button class="primary">Send</button></form>`}`;
   }
-  async function expensesPage(){
-    if(!requireHousehold())return;
+async function expensesPage() {
+    if (!requireHousehold()) return;
     const rows = await db("expenses");
-        rows.sort((a, b) =>
-        new Date(b.expense_date) - new Date(a.expense_date)
-);
+    rows.sort((a, b) =>
+        String(b.expense_date).localeCompare(
+            String(a.expense_date)
+        )
+    );
+    const months = [...new Set(
+        rows.filter(x => x.expense_date)
+            .map(x => x.expense_date.slice(0, 7))
+    )].sort().reverse();
+    $("#pageContent").innerHTML =
+        pageHead(
+            "Household expenses",
+            "Keep a shared record of household spending.",
+            "expenses",
+            "Add expense"
+        ) + `
+        <div class="grid stats">
+            <div class="stat">
+                <small>Total recorded expenses</small>
+                <strong id="filteredExpenseTotal">$0.00</strong>
+            </div>
+            <div class="stat">
+                <small>Number of expenses</small>
+                <strong id="filteredExpenseCount">0</strong>
+            </div>
+            <div class="stat">
+                <small>Household members</small>
+                <strong>${members.length}</strong>
+            </div>
+        </div>
+        <section class="panel expense-filter-panel">
+            <div class="expense-filters">
+                <input
+                    id="expenseSearch"
+                    type="search"
+                    placeholder="Search expenses..."
+                    aria-label="Search expenses">
+                <select id="expenseMemberFilter"
+                    aria-label="Filter by roommate">
+                    <option value="">All roommates</option>
+                    ${members.map(m => `
+                        <option value="${m.user_id}">
+                            ${esc(m.display_name)}
+                        </option>
+                    `).join("")}
+                </select>
+                <select id="expenseCategoryFilter"
+                    aria-label="Filter by category">
+                    <option value="">All categories</option>
+                    ${[
+                        "Groceries", "Utilities",
+                        "Supplies", "Furniture", "Other"
+                    ].map(c => `
+                        <option value="${c}">${c}</option>
+                    `).join("")}
+                </select>
+                <select id="expenseMonthFilter"
+                    aria-label="Filter by month">
+                    <option value="">All months</option>
+                    ${months.map(m => `
+                        <option value="${m}">
+                            ${new Date(m + "-01T00:00:00")
+                                .toLocaleDateString([], {
+                                    month: "long",
+                                    year: "numeric"
+                                })}
+                        </option>
+                    `).join("")}
+                </select>
+                <button class="button"
+                    id="clearExpenseFilters">
+                    Clear
+                </button>
+            </div>
+        </section>
+        <div id="filteredExpenseTable"></div>
+    `;
+    $("#expenseSearch").addEventListener(
+        "input", filterExpenses
+    );
+    [
+        "#expenseMemberFilter",
+        "#expenseCategoryFilter",
+        "#expenseMonthFilter"
+    ].forEach(selector => {
+        $(selector).addEventListener(
+            "change", filterExpenses
+        );
+    });
+    $("#clearExpenseFilters").addEventListener(
+        "click", () => {
+            $("#expenseSearch").value = "";
+            $("#expenseMemberFilter").value = "";
+            $("#expenseCategoryFilter").value = "";
+            $("#expenseMonthFilter").value = "";
+            filterExpenses();
+        }
+    );
+    filterExpenses();
+}
+function filterExpenses() {
+    const search = $("#expenseSearch")
+        .value.trim().toLowerCase();
+    const member = $("#expenseMemberFilter").value;
+    const category = $("#expenseCategoryFilter").value;
+    const month = $("#expenseMonthFilter").value;
+    const rows = (cached.expenses || []).filter(x => {
+        const matchesSearch = [
+            x.description,
+            x.notes,
+            x.category,
+            memberName(x.paid_by)
+        ].some(value =>
+            String(value || "")
+                .toLowerCase().includes(search)
+        );
+        return matchesSearch &&
+            (!member || x.paid_by === member) &&
+            (!category || x.category === category) &&
+            (!month || x.expense_date?.startsWith(month));
+    });
+    const total = rows.reduce(
+        (sum, x) => sum + Number(x.amount || 0), 0
+    );
+    $("#filteredExpenseTotal").textContent =
+        "$" + total.toFixed(2);
+    $("#filteredExpenseCount").textContent =
+        rows.length;
+    $("#filteredExpenseTable").innerHTML =
+        tableView(rows, [
+            ["description", "DESCRIPTION"],
+            ["amount", "AMOUNT",
+                r => `$${Number(r.amount).toFixed(2)}`],
+            ["paid_by", "PAID BY",
+                r => esc(memberName(r.paid_by))],
+            ["category", "CATEGORY"],
+            ["expense_date", "DATE",
+                r => r.expense_date
+                    ? new Date(
+                        r.expense_date + "T00:00:00"
+                    ).toLocaleDateString()
+                    : "Not set"]
+        ], "expenses");
+}
 
 const sum = rows.reduce(
     (a, x) => a + Number(x.amount || 0), 0
@@ -823,6 +1145,9 @@ document.addEventListener("click", async e => {
     const page = e.target.closest("[data-page]");
     if (page) {
       currentPage = page.dataset.page;
+      if (page.dataset.targetTab) {
+          currentTab = page.dataset.targetTab;
+      }
       $("#sidebar").classList.remove("open");
       await render();
       return;
